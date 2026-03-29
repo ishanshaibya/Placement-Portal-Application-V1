@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Admin Dashboard</h2>
+
+<form method="GET" action="/admin/search" class="mb-4">
+    <div class="input-group">
+        <input type="text" name="query" class="form-control" placeholder="Search students or companies by name or email..." value="{{ search_query if search_query else ''}}">
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a href="/admin/dashboard" class="btn btn-secondary">Clear</a>
+    </div>
+</form>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body text-center">
+                <h5>Students</h5>
+                <h2>{{ students|length }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body text-center">
+                <h5>Companies</h5>
+                <h2>{{ companies|length }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body text-center">
+                <h5>Drives</h5>
+                <h2>{{ drives|length }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body text-center">
+                <h5>Applications</h5>
+                <h2>{{ applications|length }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3 class="mb-3">Companies</h3>
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Industry</th>
+            <th>Status</th>
+            <th>Active</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for company in companies %}
+        <tr>
+            <td>{{ company.id }}</td>
+            <td>{{ company.name }}</td>
+            <td>{{ company.email }}</td>
+            <td>{{ company.industry }}</td>
+            <td>
+                {% if company.approval_status == 'Approved' %}
+                    <span class="badge bg-success">Approved</span>
+                {% elif company.approval_status == 'Rejected' %}
+                    <span class="badge bg-danger">Rejected</span>
+                {% else %}
+                    <span class="badge bg-warning">Pending</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if company.is_active %}
+                    <span class="badge bg-success">Active</span>
+                {% else %}
+                    <span class="badge bg-danger">Blacklisted</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if company.approval_status == 'Pending' %}
+                    <a href="/admin/company/{{ company.id }}/approve" class="btn btn-sm btn-success">Approve</a>
+                    <a href="/admin/company/{{ company.id }}/reject" class="btn btn-sm btn-danger">Reject</a>
+                {% endif %}
+                {% if company.is_active %}    
+                    <a href="/admin/company/{{ company.id }}/blacklist" class="btn btn-sm btn-dark">Blacklist</a>
+                {% else %}
+                    <a href="/admin/company/{{ company.id }}/activate" class="btn btn-sm btn-success">Activate</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3 class="mb-3 mt-4">Students</h3>
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Education</th>
+            <th>Active</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for student in students%}
+        <tr>
+            <td>{{ student.id }}</td>
+            <td>{{ student.name }}</td>
+            <td>{{ student.email }}</td>
+            <td>{{ student.education }}</td>
+            <td>
+                {% if student.is_active %}
+                    <span class="badge bg-success">Active</span>
+                {% else %}
+                    <span class="badge bg-danger">Blacklisted</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if student.is_active %}
+                    <a href="/admin/student/{{ student.id }}/blacklist" class="btn btn-sm btn-dark">Blacklist</a>
+                {% else %}
+                    <a href="/admin/student/{{ student.id }}/activate" class="btn btn-sm btn-success">Activate</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3 class="mb-3 mt-4">Placement Drives</h3>
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Job Title</th>
+            <th>Company</th>
+            <th>Deadline</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for drive in drives %}
+        <tr>
+            <td>{{ drive.id }}</td>
+            <td>{{ drive.job_title }}</td>
+            <td>{{ drive.company.name }}</td>
+            <td>{{ drive.application_deadline }}</td>
+            <td>
+                {% if drive.status == 'Approved' %}
+                    <span class="badge bg-success">Approved</span>
+                {% elif drive.status == 'Closed' %}
+                    <span class="badge bg-secondary">Closed</span>
+                {% else %}
+                    <span class="badge bg-warning">Pending</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if drive.status == 'Pending' %}
+                    <a href="/admin/drive/{{ drive.id }}/approve" class="btn btn-sm btn-success">Approve</a>
+                    <a href="/admin/drive/{{ drive.id }}/reject" class="btn btn-sm btn-danger">Reject</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

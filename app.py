@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request, redirect, url_for, flash, session
-from models import db, Admin, Student, Company
+from models import db, Admin, Student, Company, PlacementDrive, Application
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
@@ -139,14 +139,25 @@ def admin_dashboard():
     if session.get('role') != 'admin':
         flash('Access denied.', 'danger')
         return redirect(url_for('login'))
-    return '<h1>Admin Dashboard - Coming Soon</h1>'
+    
+    students = Student.query.all()
+    companies = Company.query.all()
+    drives = PlacementDrive.query.all()
+    applications = Application.query.all()
+
+    return render_template('admin_dashboard.html',
+        students=students,
+        companies=companies,
+        drives=drives,
+        applications=applications
+    )
 
 
 
 @app.route('/student/dashboard')
 def student_dashboard():
     if session.get('role') != 'student':
-        flash('Acess denied.', 'danger')
+        flash('Access denied.', 'danger')
         return redirect(url_for('login'))
     return '<h1>Student Dashboard - Coming Soon</h1>'
 
@@ -155,7 +166,7 @@ def student_dashboard():
 @app.route('/company/dashboard')
 def company_dashboard():
     if session.get('role') != 'company':
-        flash('Acess denied.', 'danger')
+        flash('Access denied.', 'danger')
         return redirect(url_for('login'))
     return '<h1>Company Dashboard - Coming Soon</h1>'
 
@@ -166,6 +177,128 @@ def logout():
     session.clear()
     flash('You have been logged out.', 'success')
     return redirect(url_for('login'))
+
+
+
+@app.route('/admin/company/<int:id>/approve')
+def approve_company(id):
+    if session.get('role') != 'admin':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('login'))
+    company = Company.query.get_or_404(id)
+    company.approval_status = 'Approved'
+    db.session.commit()
+    flash(f'{company.name} has been approved!', 'success')
+    return redirect(url_for('admin_dashboard'))
+
+
+@app.route('/admin/company/<int:id>/reject')
+def reject_company(id):
+    if session.get('role') != 'admin':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('login'))
+    company = Company.query.get_or_404(id)
+    company.approval_status = 'Rejected'
+    db.session.commit()
+    flash(f'{company.name} has been rejected.', 'danger')
+    return redirect(url_for('admin_dashboard'))
+
+
+
+@app.route('/admin/company/<int:id>/blacklist')
+def blacklist_company(id):
+    if session.get('role') != 'admin':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('login'))
+    company = Company.query.get_or_404(id)
+    company.is_active = False
+    db.session.commit()
+    flash(f'{company.name} has been blacklisted.', 'danger')
+    return redirect(url_for('admin_dashboard'))
+
+
+@app.route('/admin/company/<int:id>/activate')
+def activate_company(id):
+    if session.get('role') != 'admin':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('login'))
+    company = Company.query.get_or_404(id)
+    company.is_active = True
+    db.session.commit()
+    flash(f'{company.name} has been activated.', 'success')
+    return redirect(url_for('admin_dashboard'))
+
+
+
+@app.route('/admin/student/<int:id>/blacklist')
+def blacklist_student(id):
+    if session.get('role') != 'admin':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('login'))
+    student = Student.query.get_or_404(id)
+    student.is_active = False
+    db.session.commit()
+    flash(f'{student.name} has been blacklisted.', 'danger')
+    return redirect(url_for('admin_dashboard'))
+
+
+
+@app.route('/admin/student/<int:id>/activate')
+def activate_student(id):
+    if session.get('role') != 'admin':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('login'))
+    student = Student.query.get_or_404(id)
+    student.is_active = True
+    db.session.commit()
+    flash(f'{student.name} has been activated.', 'success')
+    return redirect(url_for('admin_dashboard'))
+
+
+
+@app.route('/admin/drive/<int:id>/approve')
+def approve_drive(id):
+    if session.get('role') != 'admin':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('login'))
+    drive = PlacementDrive.query.get_or_404(id)
+    drive.status = 'Approved'
+    db.session.commit()
+    flash(f'{drive.job_title} has been approved!', 'success')
+    return redirect(url_for('admin_dashboard'))
+
+
+@app.route('/admin/drive/<int:id>/reject')
+def reject_drive(id):
+    if session.get('role') != 'admin':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('login'))
+    drive = PlacementDrive.query.get_or_404(id)
+    drive.status = 'Rejected'
+    db.session.commit()
+    flash(f'{drive.job_title} has been rejected!', 'danger')
+    return redirect(url_for('admin_dashboard'))
+
+
+
+@app.route('/admin/search')
+def admin_search():
+    if session.get('role') != 'admin':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('login'))
+    
+    query = request.args.get('query', '')
+    students = Student.query.filter(Student.name.contains(query) | Student.email.contains(query)).all()
+    companies = Company.query.filter(Company.name.contains(query) | Company.email.contains(query)).all()
+
+    return render_template('admin_dashboard.html',
+        students=students,
+        companies=companies,
+        drives=PlacementDrive.query.all(),
+        applications=Application.query.all(),
+        search_query=query
+    )
+            
 
 if __name__ == '__main__':
     app.run(debug=True)
