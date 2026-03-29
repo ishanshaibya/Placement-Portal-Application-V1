@@ -8,7 +8,8 @@ class Admin(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(50), unique=True, nullable=False)
     password = db.Column(db.String(200), nullable=False)
-
+    def __repr__(self):
+        return f'<Admin {self.username}>'
 
 class Student(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -22,7 +23,8 @@ class Student(db.Model):
     is_active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     applications = db.relationship('Application', backref='student', lazy=True)
-    
+    def __repr__(self):
+        return f'<Student {self.name}>'
 
 class Company(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -36,7 +38,8 @@ class Company(db.Model):
     is_active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     drives = db.relationship('PlacementDrive', backref='company', lazy=True)
-
+    def __repr__(self):
+        return f'<Company {self.name}>'
 
 class PlacementDrive(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -49,7 +52,8 @@ class PlacementDrive(db.Model):
     status = db.Column(db.String(20), default='Pending')
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     applications = db.relationship('Application', backref='drive', lazy=True)
-
+    def __repr__(self):
+        return f'<PlacementDrive {self.job_title}>'
 
 class Application(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -57,3 +61,5 @@ class Application(db.Model):
     drive_id = db.Column(db.Integer, db.ForeignKey('placement_drive.id'), nullable=False)
     application_date = db.Column(db.DateTime, default=datetime.utcnow)
     status = db.Column(db.String(20), default='Applied')
+    def __repr__(self):
+        return f'<Application {self.id} - {self.status}>'
