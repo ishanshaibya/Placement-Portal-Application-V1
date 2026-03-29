@@ -1,5 +1,6 @@
-from flask import Flask
-from models import db, Admin
+from flask import Flask, render_template, request, redirect, url_for, flash, session
+from models import db, Admin, Student, Company
+from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 
@@ -14,9 +15,157 @@ with app.app_context():
 
     admin = Admin.query.filter_by(username='admin').first()
     if not admin:
-        admin = Admin(username='admin', password='admin123')
+        admin = Admin(username='admin', password=generate_password_hash('admin123'))
         db.session.add(admin)
         db.session.commit()
+
+
+
+@app.route('/')
+def home():
+    return redirect(url_for('login'))
+
+
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if request.method == 'POST':
+        email = request.form['email']
+        password = request.form['password']
+        role = request.form['role']
+
+        if role == 'admin':
+            user = Admin.query.filter_by(username=email).first()
+        elif role == 'student':
+            user = Student.query.filter_by(email=email).first()
+        elif role == 'company':
+            user = Company.query.filter_by(email=email).first()
+        else:
+            user = None
+        
+        if user and check_password_hash(user.password, password):
+            if role == 'student' and not user.is_active:
+                flash('Your account has been deactivated. Contact admin.', 'danger')
+                return redirect(url_for('login'))
+            if role == 'company' and not user.is_active:
+                flash('Your account has been deactivated. Contact admin.', 'danger')
+                return redirect(url_for('login'))
+            if role == 'company' and user.approval_status != 'Approved':
+                flash('Your account is not yet approved by admin.', 'warning')
+                return redirect(url_for('login'))
+
+            session['user_id'] = user.id
+            session['role'] = role
+            flash('Login successful!', 'success')
+
+            if role == 'admin':
+                return redirect(url_for('admin_dashboard'))
+            elif role == 'student':
+                return redirect(url_for('student_dashboard'))
+            elif role == 'company':
+                return redirect(url_for('company_dashboard'))
+        else:
+            flash('Invalid credentials. Please try again.', 'danger')
+
+    return render_template('login.html')
+
+
+
+@app.route('/register/student', methods=['GET', 'POST'])
+def register_student():
+    if request.method == 'POST':
+        name = request.form['name']
+        email = request.form['email']
+        password = request.form['password']
+        phone = request.form.get('phone', '')
+        education = request.form.get('education', '')
+        skills = request.form.get('skills', '')
+
+        existing = Student.query.filter_by(email=email).first()
+        if existing:
+            flash('Email already registered!', 'danger')
+            return redirect(url_for('register_student'))
+        
+        student = Student(
+            name=name,
+            email=email,
+            password=generate_password_hash(password),
+            phone=phone,
+            education=education,
+            skills=skills
+        )
+        db.session.add(student)
+        db.session.commit()
+        flash('Registration successful! Please login.', 'success')
+        return redirect(url_for('login'))
+
+    return render_template('register_student.html')
+
+
+@app.route('/register/company', methods=['GET', 'POST'])
+def register_company():
+    if request.method == 'POST':
+        name = request.form['name']
+        email = request.form['email']
+        password = request.form['password']
+        hr_contact = request.form.get('hr_contact', '')
+        website = request.form.get('website', '')
+        industry = request.form.get('industry', '')
+
+        existing = Company.query.filter_by(email=email).first()
+        if existing:
+            flash('Email already registered!', 'danger')
+            return redirect(url_for('register_company'))
+        
+        company = Company(
+            name=name,
+            email=email,
+            password=generate_password_hash(password),
+            hr_contact=hr_contact,
+            website=website,
+            industry=industry
+        )
+        db.session.add(company)
+        db.session.commit()
+        flash('Registration successful! Please wait for admin approval.', 'success')
+        return redirect(url_for('login'))
+    
+    return render_template('register_company.html')
+
+
+
+@app.route('/admin/dashboard')
+def admin_dashboard():
+    if session.get('role') != 'admin':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('login'))
+    return '<h1>Admin Dashboard - Coming Soon</h1>'
+
+
+
+@app.route('/student/dashboard')
+def student_dashboard():
+    if session.get('role') != 'student':
+        flash('Acess denied.', 'danger')
+        return redirect(url_for('login'))
+    return '<h1>Student Dashboard - Coming Soon</h1>'
+
+
+
+@app.route('/company/dashboard')
+def company_dashboard():
+    if session.get('role') != 'company':
+        flash('Acess denied.', 'danger')
+        return redirect(url_for('login'))
+    return '<h1>Company Dashboard - Coming Soon</h1>'
+
+
+
+@app.route('/logout')
+def logout():
+    session.clear()
+    flash('You have been logged out.', 'success')
+    return redirect(url_for('login'))
 
 if __name__ == '__main__':
     app.run(debug=True)
