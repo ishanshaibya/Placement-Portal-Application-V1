@@ -168,8 +168,9 @@ def company_dashboard():
     if session.get('role') != 'company':
         flash('Access denied.', 'danger')
         return redirect(url_for('login'))
-    return '<h1>Company Dashboard - Coming Soon</h1>'
-
+    company = Company.query.get(session['user_id'])
+    drives = PlacementDrive.query.filter_by(company_id=company.id).all()
+    return render_template('company_dashboard.html', company=company, drives=drives)
 
 
 @app.route('/logout')
@@ -268,6 +269,7 @@ def approve_drive(id):
     return redirect(url_for('admin_dashboard'))
 
 
+
 @app.route('/admin/drive/<int:id>/reject')
 def reject_drive(id):
     if session.get('role') != 'admin':
@@ -298,7 +300,89 @@ def admin_search():
         applications=Application.query.all(),
         search_query=query
     )
-            
+
+
+
+@app.route('/company/drive/create', methods=['GET', 'POST'])
+def create_drive():
+    if session.get('role') != 'company':
+        flash('Access denied', 'danger')
+        return redirect(url_for('login'))
+    
+    if request.method == 'POST':
+        job_title = request.form['job_title']
+        job_description = request.form.get('job_description', '')
+        eligibility = request.form.get('eligibility', '')
+        salary_range = request.form.get('salary_range', '')
+        deadline = request.form.get('application_deadline', '')
+
+        drive = PlacementDrive(
+            company_id=session['user_id'],
+            job_title=job_title,
+            job_description=job_description,
+            eligibility=eligibility,
+            salary_range=salary_range,
+        )
+
+        if deadline:
+            from datetime import datetime
+            drive.application_deadline = datetime.strptime(deadline, '%Y-%m-%d')
+
+        db.session.add(drive)
+        db.session.commit()
+        flash('Placement drive created! Waiting for admin approval.', 'success')
+        return redirect(url_for('company_dashboard'))
+
+    return render_template('create_drive.html')
+
+
+
+@app.route('/company/drive/<int:id>/applications')
+def view_drive_applications(id):
+    if session.get('role') != 'company':
+        flash('Access denied.', '')
+        return redirect(url_for('login'))
+    drive = PlacementDrive.query.get_or_404(id)
+    if drive.company_id != session['user_id']:
+        flash('Access denied.', '')
+        return redirect(url_for('company_dashboard'))
+    applications = Application.query.filter_by(drive_id=drive.id).all()
+    return render_template('view_applications.html', drive=drive, applications=applications)
+
+
+
+@app.route('/company/drive/<int:id>/close')
+def close_drive(id):
+    if session.get('role') != 'company':
+        flash('Access denied.', '')
+        return redirect(url_for('login'))
+    drive = PlacementDrive.query.get_or_404(id)
+    if drive.company_id != session['user_id']:
+        flash('Access denied.', '')
+        return redirect(url_for('company_dashboard'))
+    drive.status = 'Closed'
+    db.session.commit()
+    flash(f'{drive.job_title} has been closed.', 'success')
+    return redirect(url_for('company_dashboard'))
+
+
+
+@app.route('/company/application/<int:id>/update/<status>')
+def update_application_status(id, status):
+    if session.get('role') != 'company':
+        flash('Access denied.', '')
+        return redirect(url_for('login'))
+    drive = PlacementDrive.query.get_or_404(id)
+    if drive.company_id != session['user_id']:
+        flash('Access denied.', '')
+        return redirect(url_for('company_dashboard'))
+    if status in ['Shortlisted', 'Selected', 'Rejected']:
+        application.status = status
+        db.session.commit()
+        flash(f'Application status updated to {status}.', 'status')
+    return redirect(url_for('view_drive_applicaitons', id=drive.id))
+
+
 
 if __name__ == '__main__':
     app.run(debug=True)

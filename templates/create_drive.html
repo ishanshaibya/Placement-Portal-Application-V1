@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Placement Drive{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card mt-3">
+            <div class="card-header text-center">
+                <h3>Create New Placement Drive</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="/company/drive/create">
+                    <div class="mb-3">
+                        <label class="form-label">Job Title</label>
+                        <input type="text" name="job_title" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Job Description</label>
+                        <textarea name="job_description" class="form-control" rows="4"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Eligibility Criteria</label>
+                        <input type="text" name="eligibility" class="form-control" placeholder="e.g. B.Tech CS, 60% minimum">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Salary Range</label>
+                        <input type="text" name="salary_range" class="form-control" placeholder="e.g. 5-8 LPA">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Application Deadline</label>
+                        <input type="date" name="application_deadline" class="form-control">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Create Drive</button>
+                </form>
+                <hr>
+                <a href="/company/dashboard" class="btn btn-secondary w-100">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

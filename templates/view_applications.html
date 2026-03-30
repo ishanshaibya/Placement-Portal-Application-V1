@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Applications for {{ drive.job_title }}{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Applications for: {{ drive.job_title }}</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <p><strong>Description:</strong> {{ drive.job_description or 'Not provided' }}</p>
+        <p><strong>Eligibility:</strong> {{ drive.eligibility or 'Not Specified' }}</p>
+        <p><strong>Salary:</strong> {{ drive.salary_range or 'Not Specified' }}</p>
+        <p><strong>Status:</strong>
+            {% if drive.status == 'Approved' %}
+                <span class="badge bg-success">Approved</span>
+            {% elif drive.status == 'Closed' %}
+                <span class="badge bg-secondary">Closed</span>
+            {% else %}
+                <span class="badge bg-warnign">{{ drive.status }}</span>
+            {% endif %}
+        </p>
+        <p><strong>Total Applications:</strong> {{ applications|length }}</p>
+    </div>
+</div>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Student Name</th>
+            <th>Email</th>
+            <th>Education</th>
+            <th>Skills</th>
+            <th>Applied On</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for app in applications %}
+        <tr>
+            <td>{{ app.id }}</td>
+            <td>{{ app.student.name }}</td>
+            <td>{{ app.student.email }}</td>
+            <td>{{ app.student.education or 'N/A'}}</td>
+            <td>{{ app.student.skills or 'N/A'}}</td>
+            <td>{{ app.application_date.strftime('%d-%m-%Y') if application_date else 'N/A' }}</td>
+            <td>
+                {% if app.status == 'Selected' %}
+                    <span class="badge bg-success">Selected</span>
+                {% elif app.status == 'Shortlisted' %}
+                    <span class="badge bg-secondary">Shortlisted</span>
+                {% elif app.status == 'Rejected' %}
+                    <span class="badge bg-danger">Rejected</span>
+                {% else %}
+                    <span class="badge bg-warning">Applied</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if app.status == 'Applied' %}
+                    <a href="/company/application/{{ app.id }}/update/Shortlisted" class="btn btn-sm btn-info">Shortlist</a>
+                    <a href="/company/application/{{ app.id }}/update/Rejected" class="btn btn-sm btn-danger">Reject</a>
+                {% elif app.status == 'Shortlisted' %}
+                    <a href="/company/application/{{ app.id }}/update/Selected" class="btn btn-sm btn-success">Select</a>
+                    <a href="/company/application/{{ app.id }}/upfate/Rejected" class="btn btn-sm btn-danger">Reject</a>     
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="/company/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+{% endblock %}

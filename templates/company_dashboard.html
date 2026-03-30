@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Company Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Welcome, {{ company.name }}</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5>Company Details</h5>
+        <p><strong>Email: </strong> {{ company.email }}</p>
+        <p><strong>Industry: </strong> {{ company.industry or 'Not specified' }}</p>
+        <p><strong>HR Contact: </strong> {{ company.hr_contact or 'Not specified' }}</p>
+        <p><strong>Website: </strong> {{ company.website or 'Not specified' }}</p>
+        <p><strong>Status: </strong>
+            {% if company.approval_status == 'Approved' %}
+                <span class="badge bg-success">Approved</span>
+            {% else %}
+                <span class="badge bg-warning">{{ company.approval_status }}</span>
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between mb-3">
+    <h3>Placement Drives</h3>
+    <a href="/company/drive/create" class="btn btn-primary">Create New Drive</a>
+</div>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Job Title</th>
+            <th>Deadline</th>
+            <th>Status</th>
+            <th>Applications</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for drive in drives %}
+        <tr>
+            <td>{{ drive.id }}</td>
+            <td>{{ drive.job_title }}</td>
+            <td>{{ drive.deadline or 'Not set'}}</td>
+            <td>
+                {% if drive.status == 'Approved' %}
+                    <span class="badge bg-success">Approved</span>
+                {% elif drive.status == 'Closed' %}
+                    <span class="badge bg-secondary">Closed</span>    
+                {% elif drive.status == 'Rejected' %}
+                    <span class="badge bg-danger">Rejected</span>
+                {% else %}
+                    <span class="badge bg-warning">Pending</span>
+                {% endif %}
+            </td>
+            <td>{{ drive.applications|length }}</td>
+            <td>
+                <a href="/company/drive/{{ drive.id }}/applications" class="btn btn-sm btn-info">View Applications</a>
+                {% if drive.status == 'Approved' %}
+                    <a href="/company/drive/{{ drive.id }}/close" class="btn btn-sm btn-secondary">Close</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
