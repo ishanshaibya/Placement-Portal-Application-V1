@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Welcome, {{ student.name }}</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5>Your Profile</h5>
+        <p><strong>Email:</strong> {{ student.email }}</p>
+        <p><strong>Phone:</strong> {{ student.phone or 'Not provided'}}</p>
+        <p><strong>Education:</strong> {{ student.education or 'Not provided'}}</p>
+        <p><strong>Skills:</strong> {{ student.skills or 'Not provided'}}</p>
+        <p><strong>Resume:</strong>
+            {% if student.resume_path %}
+                <a href="/static/uploads/{{ student.resume_path }}" target="_blank" class="btn btn-sm btn-outline-primary">View Resume</a>
+            {% else %}
+                <span class="badge bg-warning">Not uploaded</span>
+            {% endif %}
+        </p>
+        <a href="/student/profile/edit" class="btn btn-sm btn-primary">Edit Profile</a>
+    </div>
+</div>
+
+<div class="mb-3">
+    <h3>Available Placement Drives</h3>
+</div>
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Job Title</th>
+            <th>Company</th>
+            <th>Eligibility</th>
+            <th>Salary</th>
+            <th>Deadline</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for drive in drives %}
+        <tr>
+            <td>{{ drive.job_title }}</td>
+            <td>{{ drive.company.name }}</td>
+            <td>{{ drive.eligibility }}</td>
+            <td>{{ drive.salary_range }}</td>
+            <td>{{ drive.application_deadline.strftime('%d-%m-%Y') if drive.application_deadline else 'Not set' }}</td>
+            <td>
+                <a href="/student/apply/{{ drive.id }}" class="btn btn-sm btn-success">Apply</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="mb-3">
+    <h3>View Applications</h3>
+</div>
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Job Title</th>
+            <th>Company</th>
+            <th>Applied On</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for app in applications %}
+        <tr>
+            <td>{{ app.drive.job_title }}</td>
+            <td>{{ app.drive.company.name }}</td>
+            <td>{{ app.application_date.strftime('%d-%m-%Y') }}</td>
+            <td>
+                {% if app.status == 'Selected' %}
+                    <span class="badge bg-success">Selected</span>
+                {% elif app.status == 'Shortlisted' %}
+                    <span class="badge bg-secondary">Shortlisted</span>
+                {% elif app.status == 'Rejected' %}
+                    <span class="badge bg-danger">Rejected</span>
+                {% else %}
+                    <span class="badge bg-warning">Applied</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

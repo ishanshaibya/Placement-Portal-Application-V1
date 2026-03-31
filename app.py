@@ -159,8 +159,10 @@ def student_dashboard():
     if session.get('role') != 'student':
         flash('Access denied.', 'danger')
         return redirect(url_for('login'))
-    return '<h1>Student Dashboard - Coming Soon</h1>'
-
+    student = Student.query.get(session['user_id'])
+    drives = PlacementDrive.query.filter_by(status='Approved').all()
+    applications = Application.query.filter_by(student_id=student.id).all()
+    return render_template('student_dashboard.html', student=student, drives=drives, applications=applications)
 
 
 @app.route('/company/dashboard')
@@ -340,11 +342,11 @@ def create_drive():
 @app.route('/company/drive/<int:id>/applications')
 def view_drive_applications(id):
     if session.get('role') != 'company':
-        flash('Access denied.', '')
+        flash('Access denied.', 'danger')
         return redirect(url_for('login'))
     drive = PlacementDrive.query.get_or_404(id)
     if drive.company_id != session['user_id']:
-        flash('Access denied.', '')
+        flash('Access denied.', 'danger')
         return redirect(url_for('company_dashboard'))
     applications = Application.query.filter_by(drive_id=drive.id).all()
     return render_template('view_applications.html', drive=drive, applications=applications)
@@ -354,11 +356,11 @@ def view_drive_applications(id):
 @app.route('/company/drive/<int:id>/close')
 def close_drive(id):
     if session.get('role') != 'company':
-        flash('Access denied.', '')
+        flash('Access denied.', 'danger')
         return redirect(url_for('login'))
     drive = PlacementDrive.query.get_or_404(id)
     if drive.company_id != session['user_id']:
-        flash('Access denied.', '')
+        flash('Access denied.', 'danger')
         return redirect(url_for('company_dashboard'))
     drive.status = 'Closed'
     db.session.commit()
@@ -370,19 +372,73 @@ def close_drive(id):
 @app.route('/company/application/<int:id>/update/<status>')
 def update_application_status(id, status):
     if session.get('role') != 'company':
-        flash('Access denied.', '')
+        flash('Access denied.', 'danger')
         return redirect(url_for('login'))
-    drive = PlacementDrive.query.get_or_404(id)
+    application = Application.query.get_or_404(id)
+    drive = PlacementDrive.query.get(application.drive_id)
     if drive.company_id != session['user_id']:
-        flash('Access denied.', '')
+        flash('Access denied.', 'danger')
         return redirect(url_for('company_dashboard'))
     if status in ['Shortlisted', 'Selected', 'Rejected']:
         application.status = status
         db.session.commit()
-        flash(f'Application status updated to {status}.', 'status')
-    return redirect(url_for('view_drive_applicaitons', id=drive.id))
+        flash(f'Application status updated to {status}.', 'success')
+    return redirect(url_for('view_drive_applications', id=drive.id))
 
 
+
+@app.route('/student/profile/edit', methods=['GET', 'POST'])
+def edit_profile():
+    if session.get('role') != 'student':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('login'))
+    student = Student.query.get(session['user_id'])
+    if request.method == 'POST':
+        email = request.form['email']
+
+        if email != student.email:
+            existing = Student.query.filter_by(email=email).first()
+            if existing:
+                flash('Email already in use by another student!', 'danger')
+                return redirect(url_for('edit_profile'))
+            
+        student.name = request.form['name']
+        student.email = request.form['email']
+        student.phone = request.form.get('phone', '')
+        student.education = request.form.get('education', '')
+        student.skills = request.form.get('skills', '')
+        resume = request.files.get('resume')
+        if resume and resume.filename:
+            import os
+            filename = f"{student.id}_{resume.filename}"
+            resume.save(os.path.join('static', 'uploads', filename))
+            student.resume_path = filename
+        db.session.commit()
+        flash('Profile updated succesfully!', 'success')
+        return redirect(url_for('student_dashboard'))
+    
+    return render_template('edit_profile.html', student=student)
+    
+
+
+@app.route('/student/apply/<int:id>')
+def apply_drive(id):
+    if session.get('role') != 'student':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('login'))
+    drive = PlacementDrive.query.get_or_404(id)   
+    existing = Application.query.filter_by(student_id=session['user_id'], drive_id=drive.id).first()
+    if existing:
+        flash('You have already applied to this drive.', 'warning')
+    else:
+        application = Application(
+            student_id=session['user_id'],
+            drive_id=drive.id
+        )
+        db.session.add(application)
+        db.session.commit()
+        flash('Application submitted successfully!', 'success')
+    return redirect(url_for('student_dashboard'))
 
 if __name__ == '__main__':
     app.run(debug=True)
