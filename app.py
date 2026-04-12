@@ -70,6 +70,13 @@ def register_student():
     if request.method == 'POST':
         email = request.form['email']
         existing = Student.query.filter_by(email=email).first()
+        pwd = request.form['password']
+        if len(pwd) < 6 or not any(c.isupper() for c in pwd) or not any(c.isdigit() for c in pwd) or not any(c in '!@#$%^&*()_+-=[]{}|;:,.<>?/' for c in pwd):
+            flash('Password must be at least 6 characters with one uppercase, one number, and one symbol.', 'danger')
+            return redirect(url_for('register_student'))
+        if '@' not in email or '.' not in email:
+            flash('Invalid email format.', 'danger')
+            return redirect(url_for('register_student'))
         if existing:
             flash('Email already registered!', 'danger')
             return redirect(url_for('register_student'))
@@ -93,6 +100,13 @@ def register_company():
     if request.method == 'POST':
         email = request.form['email']
         existing = Company.query.filter_by(email=email).first()
+        pwd = request.form['password']
+        if len(pwd) < 6 or not any(c.isupper() for c in pwd) or not any(c.isdigit() for c in pwd) or not any(c in '!@#$%^&*()_+-=[]{}|;:,.<>?/' for c in pwd):
+            flash('Password must be at least 6 characters with one uppercase, one number, and one symbol.', 'danger')
+            return redirect(url_for('register_company'))
+        if '@' not in email or '.' not in email:
+            flash('Invalid email format.', 'danger')
+            return redirect(url_for('register_company'))
         if existing:
             flash('Email already registered!', 'danger')
             return redirect(url_for('register_company'))
@@ -275,6 +289,9 @@ def create_drive():
         flash('Only approved companies can create drives.', 'danger')
         return redirect(url_for('company_dashboard'))
     if request.method == 'POST':
+        if len(request.form['job_title']) < 3:
+            flash('Job title must be at least 3 characters.', 'danger')
+            return redirect(url_for('create_drive'))
         drive = PlacementDrive(
             company_id=session['user_id'],
             job_title=request.form['job_title'],
