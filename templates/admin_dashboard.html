@@ -48,6 +48,7 @@
 </form>
 
 <h3 class="mb-3">Companies</h3>
+<div class="table-responsive">
 <table class="table table-bordered table-hover">
     <thead class="table-dark">
         <tr>
@@ -98,6 +99,7 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
 
 <form method="GET" action="/admin/search" class="mb-2">
     <div class="input-group input-group-sm">
@@ -107,6 +109,7 @@
 </form>
 
 <h3 class="mb-3 mt-4">Students</h3>
+<div class="table-responsive">
 <table class="table table-bordered table-hover">
     <thead class="table-dark">
         <tr>
@@ -143,6 +146,7 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
 
 <form method="GET" action="/admin/search" class="mb-2">
     <div class="input-group input-group-sm">
@@ -152,6 +156,7 @@
 </form>
 
 <h3 class="mb-3 mt-4">Placement Drives</h3>
+<div class="table-responsive">
 <table class="table table-bordered table-hover">
     <thead class="table-dark">
         <tr>
@@ -191,4 +196,5 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
 {% endblock %}
