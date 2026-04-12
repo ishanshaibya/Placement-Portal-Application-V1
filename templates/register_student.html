@@ -21,7 +21,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Password</label>
-                        <input type="password" name="password" class="form-control" required>
+                        <input type="password" name="password" class="form-control" minlength="6" pattern="(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{}|;:,.<>?/]).{6,}" title="Must be at least 6 characters, one uppercase, one number, one symbol" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Phone</label>

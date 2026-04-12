@@ -51,7 +51,7 @@
         <tr>
             <td>{{ drive.id }}</td>
             <td>{{ drive.job_title }}</td>
-            <td>{{ drive.deadline or 'Not set'}}</td>
+            <td>{{ drive.application_deadline.strftime('%d-%m-%Y') if drive.application_deadline else 'Not set' }}</td>
             <td>
                 {% if drive.status == 'Approved' %}
                     <span class="badge bg-success">Approved</span>

@@ -193,7 +193,7 @@
             <td>{{ drive.id }}</td>
             <td><a href="/admin/drive/{{ drive.id }}">{{ drive.job_title }}</a></td>
             <td>{{ drive.company.name }}</td>
-            <td>{{ drive.application_deadline }}</td>
+            <td>{{ drive.application_deadline.strftime('%d-%m-%Y') if drive.application_deadline else 'Not set' }}</td>
             <td>
                 {% if drive.status == 'Approved' %}
                     <span class="badge bg-success">Approved</span>
