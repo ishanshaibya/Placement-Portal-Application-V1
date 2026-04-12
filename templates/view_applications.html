@@ -16,12 +16,20 @@
             {% elif drive.status == 'Closed' %}
                 <span class="badge bg-secondary">Closed</span>
             {% else %}
-                <span class="badge bg-warnign">{{ drive.status }}</span>
+                <span class="badge bg-warning">{{ drive.status }}</span>
             {% endif %}
         </p>
         <p><strong>Total Applications:</strong> {{ applications|length }}</p>
     </div>
 </div>
+
+<form method="GET" action="/company/drive/{{ drive.id }}/applications" class="mb-3">
+    <div class="input-group">
+        <input type="text" name="query" class="form-control" placeholder="Search students by name, email, or skills..." value="{{ search_query if search_query else '' }}">
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a href="/company/drive/{{ drive.id }}/applications" class="btn btn-secondary">Clear</a>
+    </div>
+</form>
 
 <table class="table table-bordered table-hover">
     <thead class="table-dark">
@@ -40,7 +48,7 @@
         {% for app in applications %}
         <tr>
             <td>{{ app.id }}</td>
-            <td>{{ app.student.name }}</td>
+            <td><a href="/view/student/{{ app.student.id }}">{{ app.student.name }}</a></td>
             <td>{{ app.student.email }}</td>
             <td>{{ app.student.education or 'N/A'}}</td>
             <td>{{ app.student.skills or 'N/A'}}</td>
@@ -57,13 +65,15 @@
                 {% endif %}
             </td>
             <td>
-                {% if app.status == 'Applied' %}
-                    <a href="/company/application/{{ app.id }}/update/Shortlisted" class="btn btn-sm btn-info">Shortlist</a>
-                    <a href="/company/application/{{ app.id }}/update/Rejected" class="btn btn-sm btn-danger">Reject</a>
-                {% elif app.status == 'Shortlisted' %}
-                    <a href="/company/application/{{ app.id }}/update/Selected" class="btn btn-sm btn-success">Select</a>
-                    <a href="/company/application/{{ app.id }}/update/Rejected" class="btn btn-sm btn-danger">Reject</a>     
-                {% endif %}
+                <form method="GET" action="/company/application/{{ app.id }}/update" class="d-flex">
+                    <select name="status" class="form-select form-select-sm me-1">
+                        <option value="Applied" {% if app.status == 'Applied' %}selected{% endif %}>Applied</option>
+                        <option value="Shortlisted" {% if app.status == 'Shortlisted' %}selected{% endif %}>Shortlisted</option>
+                        <option value="Selected" {% if app.status == 'Selected' %}selected{% endif %}>Selected</option>
+                        <option value="Rejected" {% if app.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-primary">Update</button>
+                </form>
             </td>
         </tr>
         {% endfor %}

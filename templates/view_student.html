@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ student.name }}{% endblock %}
+
+{% block content %}
+<div class="card mt-3">
+    <div class="card-header"><h3>{{ student.name }}</h3></div>
+    <div class="card-body">
+        <p><strong>Email:</strong> {{ student.email }}</p>
+        <p><strong>Phone:</strong> {{ student.phone or 'Not provided' }}</p>
+        <p><strong>Education:</strong> {{ student.education or 'Not provided' }}</p>
+        <p><strong>Skills:</strong> {{ student.skills or 'Not provided' }}</p>
+        <p><strong>Resume:</strong>
+            {% if student.resume_path %}
+                <a href="/static/uploads/{{ student.resume_path }}" target="_blank" class="btn btn-sm btn-outline-primary">View Resume</a>
+            {% else %}
+                <span class="badge bg-warning">Not uploaded</span>
+            {% endif %}
+        </p>
+        <a href="javascript:history.back()" class="btn btn-secondary mt-3">Back</a>
+    </div>
+</div>
+{% endblock %}

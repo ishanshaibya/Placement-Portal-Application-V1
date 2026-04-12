@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ company.name }}{% endblock %}
+
+{% block content %}
+<div class="card mt-3">
+    <div class="card-header"><h3>{{ company.name }}</h3></div>
+    <div class="card-body">
+        <p><strong>Email:</strong> {{ company.email }}</p>
+        <p><strong>Industry:</strong> {{ company.industry or 'Not specified' }}</p>
+        <p><strong>HR Contact:</strong> {{ company.hr_contact or 'Not specified' }}</p>
+        <p><strong>Website:</strong> {{ company.website or 'Not specified' }}</p>
+        <h5 class="mt-4">Active Drives</h5>
+        <ul class="list-group">
+            {% for drive in drives %}
+                <li class="list-group-item">
+                    <a href="/student/drive/{{ drive.id }}">{{ drive.job_title }}</a>
+                    - Deadline: {{ drive.application_deadline.strftime('%d-%m-%Y') if drive.application_deadline else 'Not set' }}
+                </li>
+            {% endfor %}
+        </ul>
+        <a href="javascript:history.back()" class="btn btn-secondary mt-3">Back</a>
+    </div>
+</div>
+{% endblock %}

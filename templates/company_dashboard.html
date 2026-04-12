@@ -22,6 +22,14 @@
     </div>
 </div>
 
+<form method="GET" action="/company/dashboard" class="mb-3">
+    <div class="input-group">
+        <input type="text" name="query" class="form-control" placeholder="Search drives by title or eligibility..." value="{{ search_query if search_query else '' }}">
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a href="/company/dashboard" class="btn btn-secondary">Clear</a>
+    </div>
+</form>
+
 <div class="d-flex justify-content-between mb-3">
     <h3>Placement Drives</h3>
     <a href="/company/drive/create" class="btn btn-primary">Create New Drive</a>
@@ -58,8 +66,14 @@
             <td>{{ drive.applications|length }}</td>
             <td>
                 <a href="/company/drive/{{ drive.id }}/applications" class="btn btn-sm btn-info">View Applications</a>
-                {% if drive.status == 'Approved' %}
-                    <a href="/company/drive/{{ drive.id }}/close" class="btn btn-sm btn-secondary">Close</a>
+                {% if drive.status == 'Approved' or drive.status == 'Closed' %}
+                <form method="GET" action="/company/drive/{{ drive.id }}/update-status" class="d-inline">
+                    <select name="status" class="form-select form-select-sm d-inline-block" style="width: auto;">
+                        <option value="Approved" {% if drive.status == 'Approved' %}selected{% endif %}>Open</option>
+                        <option value="Closed" {% if drive.status == 'Closed' %}selected{% endif %}>Closed</option>
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-primary">Update</button>
+                </form>
                 {% endif %}
             </td>
         </tr>
