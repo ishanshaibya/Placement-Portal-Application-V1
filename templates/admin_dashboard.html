@@ -40,6 +40,25 @@
     </div>
 </div>
 
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5>Companies by Status</h5>
+                <div style="height: 300px;"><canvas id="companyChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5>Applications by Status</h5>
+                <div style="height: 300px;"><canvas id="appChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <form method="GET" action="/admin/search" class="mb-2">
     <div class="input-group input-group-sm">
         <input type="text" name="company_query" class="form-control" placeholder="Search companies..." value="{{ company_query if company_query else '' }}">
@@ -190,6 +209,8 @@
                 {% if drive.status == 'Pending' %}
                     <a href="/admin/drive/{{ drive.id }}/approve" class="btn btn-sm btn-success">Approve</a>
                     <a href="/admin/drive/{{ drive.id }}/reject" class="btn btn-sm btn-danger">Reject</a>
+                {% else %}
+                    <span class="text-muted">—</span>
                 {% endif %}
             </td>
         </tr>
@@ -197,4 +218,30 @@
     </tbody>
 </table>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+new Chart(document.getElementById('companyChart'), {
+    type: 'pie',
+    data: {
+        labels: ['Approved', 'Pending', 'Rejected'],
+        datasets: [{
+            data: [{{ chart_data.approved }}, {{ chart_data.pending }}, {{ chart_data.rejected }}],
+            backgroundColor: ['#28a745', '#ffc107', '#dc3545']
+        }]
+    }
+});
+new Chart(document.getElementById('appChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Applied', 'Shortlisted', 'Selected', 'Rejected'],
+        datasets: [{
+            label: 'Count',
+            data: [{{ chart_data.app_applied }}, {{ chart_data.app_shortlisted }}, {{ chart_data.app_selected }}, {{ chart_data.app_rejected }}],
+            backgroundColor: ['#ffc107', '#17a2b8', '#28a745', '#dc3545']
+        }]
+    }
+});
+</script>
+
 {% endblock %}

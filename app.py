@@ -139,11 +139,23 @@ def admin_dashboard():
     if session.get('role') != 'admin':
         flash('Access denied.', 'danger')
         return redirect(url_for('login'))
+    applications = Application.query.all()
+    companies = Company.query.all()
+    chart_data = {
+        'approved': len([c for c in companies if c.approval_status == 'Approved']),
+        'pending': len([c for c in companies if c.approval_status == 'Pending']),
+        'rejected': len([c for c in companies if c.approval_status == 'Rejected']),
+        'app_applied': len([a for a in applications if a.status == 'Applied']),
+        'app_shortlisted': len([a for a in applications if a.status == 'Shortlisted']),
+        'app_selected': len([a for a in applications if a.status == 'Selected']),
+        'app_rejected': len([a for a in applications if a.status == 'Rejected']),
+    }
     return render_template('admin_dashboard.html',
         students=Student.query.all(),
-        companies=Company.query.all(),
+        companies=companies,
         drives=PlacementDrive.query.all(),
-        applications=Application.query.all()
+        applications=applications,
+        chart_data=chart_data
     )
 
 
@@ -158,7 +170,18 @@ def admin_search():
     students = Student.query.filter(Student.name.contains(student_query) | Student.email.contains(student_query)).all() if student_query else Student.query.all()
     companies = Company.query.filter(Company.name.contains(company_query) | Company.email.contains(company_query) | Company.industry.contains(company_query)).all() if company_query else Company.query.all()
     drives = PlacementDrive.query.filter(PlacementDrive.job_title.contains(drive_query)).all() if drive_query else PlacementDrive.query.all()
-    return render_template('admin_dashboard.html', students=students, companies=companies, drives=drives, applications=Application.query.all(), student_query=student_query, company_query=company_query, drive_query=drive_query)
+    companies_all = Company.query.all()
+    applications_all = Application.query.all()
+    chart_data = {
+        'approved': len([c for c in companies_all if c.approval_status == 'Approved']),
+        'pending': len([c for c in companies_all if c.approval_status == 'Pending']),
+        'rejected': len([c for c in companies_all if c.approval_status == 'Rejected']),
+        'app_applied': len([a for a in applications_all if a.status == 'Applied']),
+        'app_shortlisted': len([a for a in applications_all if a.status == 'Shortlisted']),
+        'app_selected': len([a for a in applications_all if a.status == 'Selected']),
+        'app_rejected': len([a for a in applications_all if a.status == 'Rejected']),
+    }
+    return render_template('admin_dashboard.html', students=students, companies=companies, drives=drives, applications=applications_all, chart_data=chart_data, student_query=student_query, company_query=company_query, drive_query=drive_query)
 
 
 @app.route('/admin/company/<int:id>/approve')
